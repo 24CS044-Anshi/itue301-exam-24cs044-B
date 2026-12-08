@@ -1,5 +1,9 @@
 const mongoose = require('mongoose');
-const { TIME_SLOTS, VISIT_TYPES, ALL_STATUSES } = require('../config/constants');
+const { TIME_SLOTS, VISIT_TYPES, ALL_STATUSES, STATUS_FLOW } = require('../config/constants');
+
+const activeSlotStatuses = {
+  $or: STATUS_FLOW.map((status) => ({ status })),
+};
 
 const appointmentSchema = new mongoose.Schema(
   {
@@ -12,11 +16,18 @@ const appointmentSchema = new mongoose.Schema(
     fee: { type: Number, min: [0, 'Fee cannot be negative'], required: true },
     status: { type: String, enum: ALL_STATUSES, default: 'booked' },
   },
-  { timestamps: true }
+  { timestamps: true, autoIndex: false }
 );
 
 // Speeds up the slot-clash check and the "my appointments" query
-appointmentSchema.index({ doctorId: 1, date: 1, timeSlot: 1 });
+appointmentSchema.index(
+  { doctorId: 1, date: 1, timeSlot: 1 },
+  {
+    name: 'uniq_active_doctor_slot',
+    unique: true,
+    partialFilterExpression: activeSlotStatuses,
+  }
+);
 appointmentSchema.index({ patientId: 1, date: -1 });
 
 module.exports = mongoose.model('Appointment', appointmentSchema);

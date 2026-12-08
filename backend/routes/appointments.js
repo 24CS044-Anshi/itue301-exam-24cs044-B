@@ -136,6 +136,7 @@ router.patch(
     appointment.status = next;
     await appointment.save();
     await appointment.populate('doctorId', 'name specialization');
+    await appointment.populate('patientId', 'name email phone');
     res.status(200).json({ success: true, message: `Status updated to ${next}`, appointment });
   })
 );

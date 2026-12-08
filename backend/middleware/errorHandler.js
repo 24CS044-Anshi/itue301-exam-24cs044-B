@@ -13,7 +13,14 @@ function errorHandler(err, req, res, next) {
   }
   // Duplicate key (e.g. email already registered) -> 409
   if (err.code === 11000) {
-    const field = Object.keys(err.keyValue || {})[0] || 'field';
+    const fields = Object.keys(err.keyPattern || err.keyValue || {});
+    if (['doctorId', 'date', 'timeSlot'].every((field) => fields.includes(field))) {
+      return res.status(409).json({
+        success: false,
+        message: 'This slot is already booked for the selected doctor',
+      });
+    }
+    const field = fields[0] || 'field';
     return res.status(409).json({ success: false, message: `Duplicate value: ${field} already exists` });
   }
   // Invalid ObjectId -> 400
