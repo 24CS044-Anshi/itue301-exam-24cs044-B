@@ -38,6 +38,31 @@ npm install
 npm run dev              # http://localhost:5173
 ```
 
+## Publish the frontend on GitHub Pages
+
+GitHub's file viewer does not run `frontend/index.html`. The included
+`.github/workflows/deploy-frontend.yml` builds and publishes the frontend when the
+repository is pushed to GitHub. A Render blueprint in `render.yaml` prepares the
+backend service. Before the workflow can deploy a usable site:
+
+1. Create a free MongoDB Atlas cluster and database user. Configure its network
+   access for the Render service; for a demo with dynamic Render egress IPs, Atlas
+   may require allowing `0.0.0.0/0`. Use a strong database password.
+2. In Render, choose **New → Blueprint** and connect this repository. Enter the
+   Atlas connection string for `MONGO_URI` when prompted. The blueprint generates
+   `JWT_SECRET` and allows both GitHub Pages and local development via `CLIENT_URL`.
+3. Seed the Atlas database once by setting the Atlas URI in the ignored local
+   `backend/.env` and running `npm run seed` from `backend`. Never commit the URI.
+4. Copy the Render service URL, append `/api/v1`, and save it as the GitHub
+   repository Actions secret `VITE_API_URL` (for example,
+   `https://medislot-api.onrender.com/api/v1`).
+5. In repository **Settings → Pages**, set the source to **GitHub Actions**, then
+   push the project to `main` or run the workflow manually.
+
+After a successful workflow run, open the Pages URL shown in the deployment
+environment. Client-side routes use a URL hash so refreshing a route works on
+GitHub Pages. The URL will be `https://24CS044-Anshi.github.io/itue301-exam-24cs044-B/`.
+
 ## API endpoints (/api/v1)
 | Method | Endpoint | Access |
 |---|---|---|
