@@ -75,6 +75,20 @@ router.get(
   })
 );
 
+// GET /api/v1/appointments/doctor  (doctor)
+router.get(
+  '/doctor',
+  authGuard,
+  authorize('doctor'),
+  asyncHandler(async (_req, res) => {
+    const appointments = await Appointment.find({})
+      .sort({ date: 1, timeSlot: 1, createdAt: 1 })
+      .populate('doctorId', 'name specialization')
+      .populate('patientId', 'name email phone');
+    res.status(200).json({ success: true, count: appointments.length, appointments });
+  })
+);
+
 // PATCH /api/v1/appointments/:id/cancel  (owner only)
 router.patch(
   '/:id/cancel',
